@@ -24979,23 +24979,26 @@ initAuth();
 <script>
   // Fill these in from the Google Ads conversion actions. Empty = disabled.
   const ADS_ID = 'AW-18557167080';            // e.g. 'AW-1234567890'
+  const GA_ID  = 'G-FMP9QK6Y44';              // GA4 measurement ID. Empty = disabled.
   const ADS_LABELS = {
     signup:          'AW-18557167080/tJnTCLqDg78dEOjL35BF',
     quote_generated: 'AW-18557167080/k0amCL2Dg78dEOjL35BF',
     quote_sent:      'AW-18557167080/uKI6CLiEg78dEOjL35BF',
   };
 
-  // Load gtag only when configured. No ADS_ID means no third-party script
-  // on the page at all, which also keeps the site fast for everyone else.
-  if (ADS_ID) {
+  // Load gtag only when configured. Neither ID set means no third-party
+  // script on the page at all, which also keeps the site fast for everyone
+  // else. One script serves both products; each ID gets its own config.
+  if (ADS_ID || GA_ID) {
     const s = document.createElement('script');
     s.async = true;
-    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(ADS_ID);
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(ADS_ID || GA_ID);
     document.head.appendChild(s);
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
     window.gtag('js', new Date());
-    window.gtag('config', ADS_ID);
+    if (ADS_ID) window.gtag('config', ADS_ID);
+    if (GA_ID)  window.gtag('config', GA_ID);
   }
 
   // Records one conversion. Safe to call unconditionally: it is a no-op
