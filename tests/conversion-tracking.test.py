@@ -6,15 +6,22 @@ src = open('/home/claude/tradedeck/index.html', encoding='utf-8').read()
 i = src.index('// Fill these in from the Google Ads conversion actions')
 block = src[i:src.index('</script>', i)]
 
-def page(ads_id, label):
-    """Rewrite whatever ID and labels are currently shipped to test values.
+def page(ads_id, label, ga_id=''):
+    """Rewrite whatever IDs and labels are currently shipped to test values.
 
     The live conversion IDs were filled in after this suite was written, so
     matching on empty strings silently stopped neutralising anything. Match on
     the shape of the line instead, and assert the swap actually happened.
+
+    GA_ID defaults to empty here: this suite is about Ads conversions, and a
+    live GA4 ID left in place would keep gtag loading in the "tracking off"
+    case and quietly invert what case 1 proves.
     """
     b = re.sub(r"const ADS_ID = '[^']*';", f"const ADS_ID = '{ads_id}';", block)
     assert f"const ADS_ID = '{ads_id}'" in b, 'ADS_ID line no longer matches'
+    b = re.sub(r"const GA_ID(\s*)= '[^']*';",
+               lambda m: f"const GA_ID{m.group(1)}= '{ga_id}';", b)
+    assert f"= '{ga_id}';" in b, 'GA_ID line no longer matches'
     b = re.sub(r"(signup:\s*)'[^']*'", lambda m: m.group(1) + f"'{label}'", b)
     b = re.sub(r"(quote_generated:\s*)'[^']*'",
                lambda m: m.group(1) + f"'{label}-gen'", b)
